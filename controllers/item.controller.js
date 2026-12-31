@@ -1,5 +1,4 @@
-import { getAllMoviesService , getMoviesByCategoryService, getMoviesByStarsService,addCommentService} from "../services/items.service.js";
-
+import { getAllMoviesService, getMoviesByCategoryService, getMoviesByStarsService, addCommentService, getMovieByIdService } from "../services/items.service.js";
 export function getAllMovies(req,res){
   try{
     const movies=getAllMoviesService();
@@ -11,6 +10,20 @@ export function getAllMovies(req,res){
     res.status(400).json({message:error.message});
   }
 }
+
+export function getMovieById(req,res){
+    try{
+        const id=req.params.id;
+        const movie=getMovieByIdService(id);
+
+        res.status(200).json(movie);
+    }
+
+    catch(error){
+        res.status(400).json({message:error.message});
+    }
+}
+
 /////
 export function getMoviesByCategory(req,res){
      try{

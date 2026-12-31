@@ -271,3 +271,6 @@ export function addComment(id,comment){
     movie.comments.push(comment);
     return movie;
 }
+export function getMovieById(id) {
+    return movies.find(movie => movie.id === Number(id));
+}

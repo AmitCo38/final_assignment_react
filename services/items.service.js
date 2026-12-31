@@ -1,4 +1,4 @@
-import { getAllMovies, getMoviesByCategory, getMoviesByStars ,addComment} from "../dal/movies.dal.js";
+import { getAllMovies, getMoviesByCategory, getMoviesByStars, addComment, getMovieById } from "../dal/movies.dal.js";
 
 //////1
 export function getAllMoviesService(){
@@ -52,5 +52,21 @@ export function addCommentService(id, comment){
      return movie;
 
      }
+     //////5
+export function getMovieByIdService(id){
 
+    const movieId = Number(id);
+
+    if(isNaN(movieId)){
+        throw new Error("WRITE NUMBER");
+    }
+
+    const movie = getMovieById(movieId);
+
+    if(!movie){
+        throw new Error("MOVIE WASNT FOUND");
+    }
+
+    return movie;
+}
 
