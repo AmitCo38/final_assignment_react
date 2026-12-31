@@ -2,42 +2,19 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getMovies } from "../services/movieService";
 
-const USE_BACKEND = false;
 
 function HomePage() {
 
-    const [movies, setMovies] = useState(
-        USE_BACKEND ? [] : [
-            { id: 1, name: "סרט 1" },
-            { id: 2, name: "סרט 2" },
-            { id: 3, name: "סרט 3" },
-            { id: 4, name: "סרט 4" },
-            { id: 5, name: "סרט 5" },
-            { id: 6, name: "סרט 6" },
-            { id: 7, name: "סרט 7" },
-            { id: 8, name: "סרט 8" }
-        ]
-    );
-
+    const [movies, setMovies] = useState([]);
     const [error, setError] = useState("");
 
     useEffect(() => {
 
-        if (!USE_BACKEND) {
-            return;
-        }
-
-        const controller = new AbortController();
-
-        getMovies(controller.signal)
+        getMovies()
             .then(data => setMovies(data))
             .catch(() => {
-                if (!controller.signal.aborted) {
-                    setError("טעינת הסרטים נכשלה");
-                }
+                setError("טעינת הסרטים נכשלה");
             });
-
-        return () => controller.abort();
 
     }, []);
 
@@ -119,7 +96,7 @@ function HomePage() {
                                 to={`/movies/${movie.id}`}
                                 className="mt-4 block rounded-lg bg-red-600 p-3 text-center font-bold hover:bg-red-700"
                             >
-                                פרטי הסרט והזמנת כרטיסים
+                               פרטי הסרט    
                             </Link>
 
                         </div>

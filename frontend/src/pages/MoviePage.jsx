@@ -1,20 +1,67 @@
+
 import { useParams, Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getMovieById, addMovieComment } from "../services/movieService";
 
 function MoviePage() {
 
     const { id } = useParams();
 
+    const [movie, setMovie] = useState(null);
+    const [error, setError] = useState("");
+
     const [name, setName] = useState("");
     const [comment, setComment] = useState("");
     const [comments, setComments] = useState([]);
 
-    function addComment(event) {
+    const [commentError, setCommentError] = useState("");
+
+    useEffect(() => {
+
+        setMovie(null);
+        setError("");
+        setCommentError("");
+
+        getMovieById(id)
+            .then(data => {
+                setMovie(data);
+                setComments(data.comments);
+            })
+            .catch(() => {
+                setError("טעינת הסרט נכשלה");
+            });
+
+    }, [id]);
+
+    async function addComment(event) {
+
         event.preventDefault();
 
-        setComments([...comments, { name, comment }]);
-        setName("");
-        setComment("");
+        setCommentError("");
+
+        try {
+            const updatedMovie = await addMovieComment(id, {
+                name,
+                comment
+            });
+
+            setComments(updatedMovie.comments);
+
+            setName("");
+            setComment("");
+        }
+
+        catch(error) {
+            setCommentError("פרסום התגובה נכשל");
+        }
+    }
+
+    if (error) {
+        return <p className="text-red-500">{error}</p>;
+    }
+
+    if (!movie) {
+        return <p className="text-white">טוען סרט...</p>;
     }
 
     return (
@@ -32,57 +79,15 @@ function MoviePage() {
 
                 <div>
                     <h1 className="text-5xl font-bold mb-6">
-                        סרט {id}
+                        {movie.name}
                     </h1>
 
-                    <p className="text-zinc-400 mb-6">
-                        כאן יופיע תיאור הסרט
-                    </p>
-
-                    <p>קטגוריה: פלייסהולדר</p>
-                    <p>אורך הסרט: 120 דקות</p>
-                    <p>הגבלת גיל: 12+</p>
-                    <p>שפה: אנגלית</p>
-                    <p>כתוביות: עברית</p>
+                    <p>קטגוריה: {movie.category}</p>
+                    <p>שנת יציאה: {movie.year}</p>
+                    <p>דירוג: {"⭐".repeat(movie.stars)}</p>
                 </div>
 
             </div>
-
-            <section className="mt-10 bg-zinc-900 p-6 rounded-xl">
-
-                <h2 className="text-2xl font-bold mb-5">
-                    בחירת הקרנה
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-                    <input
-                        type="date"
-                        className="bg-zinc-800 p-3 rounded-lg"
-                    />
-
-                    <select className="bg-zinc-800 p-3 rounded-lg">
-                        <option>12:00</option>
-                        <option>16:00</option>
-                        <option>19:00</option>
-                        <option>22:00</option>
-                    </select>
-
-                    <select className="bg-zinc-800 p-3 rounded-lg">
-                        <option>אולם רגיל - 50 ₪</option>
-                        <option>אולם VIP - 70 ₪</option>
-                    </select>
-
-                </div>
-
-                <Link
-                    to={`/booking/${id}`}
-                    className="mt-6 inline-block bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-bold"
-                >
-                    לבחירת מקומות
-                </Link>
-
-            </section>
 
             <section className="mt-10 bg-zinc-900 p-6 rounded-xl">
 
@@ -116,6 +121,12 @@ function MoviePage() {
                     </button>
 
                 </form>
+
+                {commentError && (
+                    <p className="text-red-500 mt-4">
+                        {commentError}
+                    </p>
+                )}
 
                 {comments.map((item, index) => (
                     <div key={index} className="mt-4 bg-zinc-800 p-4 rounded-lg">
